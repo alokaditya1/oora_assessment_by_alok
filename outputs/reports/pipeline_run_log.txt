@@ -1,0 +1,75 @@
+
+== [1] Upload PDF documents / [2] Extract and process information / [3] Classify information with open-source LLM / [4] Store original observations
+  classifying 46 new variables (LLM available: True)
+
+== [7] Discover potential derived indicators
+    pass 1: denominators & aggregates :: interpolate_population: +740
+    pass 1: denominators & aggregates :: statistical_aggregates: +281
+    pass 2: ratios, growth, coverage, time-series features :: per_capita: +1394
+    pass 2: ratios, growth, coverage, time-series features :: density: +612
+    pass 2: ratios, growth, coverage, time-series features :: shares: +85
+    pass 2: ratios, growth, coverage, time-series features :: ratios: +435
+    pass 2: ratios, growth, coverage, time-series features :: coverage_counts: +258
+    pass 2: ratios, growth, coverage, time-series features :: per_capita_rate_totals: +80
+    pass 2: ratios, growth, coverage, time-series features :: norm_requirements: +344
+    pass 2: ratios, growth, coverage, time-series features :: growth: +731
+    pass 2: ratios, growth, coverage, time-series features :: timeseries_features: +2119
+    pass 3: normalisation, transforms, projections, interactions :: normalise: +2030
+    pass 3: normalisation, transforms, projections, interactions :: log_transforms: +594
+    pass 3: normalisation, transforms, projections, interactions :: constant_capacity_projection: +378
+    pass 3: normalisation, transforms, projections, interactions :: interactions: +43
+    pass 4: composite indices :: composites: +108
+
+== [5] Profile available datasets
+  -> descriptive_study
+    descriptive profiles: 101
+
+== [6] Identify relationships between variables
+  -> correlation_study
+    correlation pairs tested: 406, cross-category relationships recorded: 229
+
+== [8] Formulate research questions / [9] Identify required input variables / [10] Select statistical methodologies / [11] Execute statistical calculations and models
+  -> hypothesis_study
+    hypothesis tests: paired 5, two-group 3, k-group 4 (+MANOVA, chi-square, Fisher, z)
+  -> regression_study
+  -> timeseries_study
+    forecasts: 12 series; multivariate: ['road_length', 'registered_motor_vehicles', 'estimated_population']
+  -> demand_forecast_study
+    demand forecast: 3 horizons, apportionment backtest MAPE 1.54%
+  -> advanced_study
+    advanced: 14 methods applied, 2 rejected with reasons
+  -> spatial_study
+ML_Lag
+ML_Error
+    spatial: autocorrelation on 4 variables, interpolation, KDE, 2SFCA
+  -> cross_functional_study
+    cross-functional: 13 elasticities, Monte Carlo + scenarios, evidence levels
+
+== [12] Validate generated outputs
+    [PASS] every derived/model point has lineage: 12,265/12,265 generated points have >=1 parent
+    [PASS] every generated point has a methodology record: 12,265/12,265 have a methodology document
+    [PASS] lineage references existing points: 0 dangling parent references
+    [PASS] no circular derivations (point-level DAG): lineage graph: 14,375 nodes, 33,917 edges, acyclic=True
+    [PASS] every generated point traces back to original observations: all generated points have an original ancestor
+    [PASS] derivation depth within cap: max depth 5 (cap 6)
+    [PASS] no duplicate generated indicators: 0 duplicate signatures
+    [PASS] one canonical value per (variable, geography, period): 0 keys with conflicting canonical values; 1 reported values independently confirmed by aggregation
+    [PASS] values within physical ranges (percent 0-100, counts/levels >= 0): 0 out-of-range values
+    [PASS] min-max scores within [0,100]: 827 values checked
+    [PASS] overfitting: in-sample vs out-of-sample R2 gap <= 0.25: 0 of 10 cross-validated regression models exceed the gap
+    [PASS] every selected model has validation evidence or a documented reason: 39/39 selected models
+    [PASS] every rejected model has a documented reason: 18 rejected models, 18 with reasons
+    [PASS] forecasting: no look-ahead leakage (rolling-origin evaluation, horizons after history): 0 issues
+    [PASS] methodology records complete (16 required fields + reproducibility block): 12,265 records; empty optional fields: {'data_limitations': 3019, 'model_parameters': 164, 'assumptions': 86}
+    [PASS] independent recomputation of derived values: 504/504 sampled derived values reproduced from stored parents + parameters (sample 600; not recomputed by this generic checker: {'dilution': 22, 'difference': 10, 'geometric_interp': 35, 'proportion': 14, 'norm': 9, 'norm_gap': 1, 'weighted_sum': 4, 'pressure': 1})
+    [PASS] extraction accuracy vs ground truth (synthetic corpus): 1,205/1,205 canonical block values equal the generator's truth (100.00%); all observations incl. non-canonical duplicates: 99.92%
+    [PASS] data-quality issues detected and reported (not hidden): aggregate_mismatch: 2; conflict: 4; duplicate: 79
+    [PASS] minimum success criteria (Section 13): original_points=2,467, derived_variables=250, derived_points=12,265, statistical_methods=35, predictive_models_selected=24, advanced_methods_applied=14, composite_indices=3, demand_forecasts=9, methodology_coverage=1.00
+
+== [13] Generate research methodology documentation / [14] Store derived data points / [15] Make new derived data available
+    datasets: 2,467 original, 12,265 derived rows -> /Users/ujjwaltiwari/Desktop/oora_assesment/outputs/datasets
+    methodology: 2,207 Markdown records -> /Users/ujjwaltiwari/Desktop/oora_assesment/outputs/methodology
+    figures: 16 -> /Users/ujjwaltiwari/Desktop/oora_assesment/outputs/figures
+    reports: 6 -> /Users/ujjwaltiwari/Desktop/oora_assesment/outputs/reports
+
+pipeline run 1 completed

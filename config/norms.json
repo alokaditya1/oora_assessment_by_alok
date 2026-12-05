@@ -1,0 +1,10 @@
+{
+  "_note": "Planning norms used ONLY for 'requirement vs norm' scenarios. These are configurable assumptions, not extracted data. Replace with the official norms that apply to the study area before using results for decisions. Every derived value that uses a norm records the norm value and this file in its methodology.",
+  "norms": [
+    {"key": "hospital_beds_per_1000", "matches": ["hospital_beds"], "per": 1000, "value": 2.0, "label": "Hospital beds per 1,000 population (planning target, assumption)"},
+    {"key": "doctors_per_1000", "matches": ["doctors"], "per": 1000, "value": 1.0, "label": "Doctors per 1,000 population (planning target, assumption)"},
+    {"key": "schools_per_100000", "matches": ["schools"], "per": 100000, "value": 50.0, "label": "Schools per 100,000 population (planning target, assumption)"},
+    {"key": "teachers_per_1000", "matches": ["teachers"], "per": 1000, "value": 6.0, "label": "Teachers per 1,000 population (planning target, assumption)"},
+    {"key": "water_lpcd", "matches": ["water_supply"], "per": 1, "value": 135.0, "label": "Water supply litres per capita per day (planning target, assumption)", "kind": "level"}
+  ]
+}

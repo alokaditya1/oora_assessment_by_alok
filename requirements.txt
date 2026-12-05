@@ -1,0 +1,34 @@
+# Core
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+SQLAlchemy==2.0.58
+requests==2.34.2
+# PDF extraction (+ Tesseract binary for OCR: `brew install tesseract` / `apt install tesseract-ocr`)
+pymupdf==1.28.2
+pdfplumber==0.11.10
+pillow==12.3.0
+# Statistics, econometrics, time series
+statsmodels==0.15.0
+linearmodels==7.1
+scikit-learn==1.7.2
+factor_analyzer==0.5.1
+ruptures==1.1.10
+# Spatial statistics
+libpysal==4.13.0
+esda==2.7.0
+spreg==1.9.0
+mgwr==2.2.1
+PyKrige==1.7.3
+networkx==3.4.2
+# API, reporting
+fastapi==0.162.5
+uvicorn==0.54.0
+python-multipart==0.0.32
+matplotlib==3.10.9
+python-pptx==1.0.2
+# Synthetic corpus generation
+reportlab==5.1.0
+# Tests
+pytest==9.2.0
+httpx
