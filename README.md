@@ -74,11 +74,25 @@ LLM responses are cached in `outputs/llm_cache.json`, which is committed on purp
 ```bash
 python -m corpus_generator.generate_corpus     # (optional) regenerate the synthetic PDFs -> data/raw, data/new_upload
 python -m oora run --reset                     # full 15-step pipeline on data/raw (about 10 minutes with the LLM cache)
-python -m oora run --reset --pdfs /some/dir    # ... on any folder of PDFs
+python -m oora run --reset --pdfs /some/dir    # ... on any folder of PDFs, Excel workbooks and CSV files
+python -m oora upload data/samples/15_financial_inclusion_services.xlsx data/samples/16_public_amenities.csv
+                                               # incremental upload of spreadsheet inputs
 python -m oora status                          # repository summary
-pytest -q                                      # unit tests (13)
+pytest -q                                      # unit tests (14)
 python -m oora serve                           # REST API -> http://127.0.0.1:8000/docs
 ```
+
+### Input formats
+
+| Format | Extractor | Notes |
+|---|---|---|
+| PDF (text layer or scanned) | `oora/extraction/pdf_extract.py` | ruled and unruled tables, tables that span pages, OCR for scanned pages, narrative sentences |
+| Excel `.xlsx` / `.xlsm` | `oora/extraction/tabular_extract.py` | every visible sheet; several tables per sheet (split at blank rows); title rows become captions; merged two-row headers are flattened (`Bank branches (no.)` over `2018 / 2020` becomes `Bank branches 2018 (no.)`); single-cell notes become narrative sentences; formulas are read as their cached values |
+| CSV / TSV | `oora/extraction/tabular_extract.py` | delimiter (`,` `;` tab `|`) and encoding detected; the file name is the caption when there is no title row |
+
+Every extractor returns the same intermediate structure (tables with captions, headers and rows, plus sentences and a page or sheet reference). Interpretation, LLM classification, storage, feature discovery, statistics and lineage are therefore the same for every format. For a spreadsheet, the "page" of an observation is the sheet number, and its table reference names the sheet (`15_financial_inclusion_services!Banking#T1`). Lineage therefore still reaches the exact row and column. Legacy `.xls` files should be saved as `.xlsx` first.
+
+`data/samples/` holds a synthetic workbook and CSV (`python -m corpus_generator.make_tabular_samples`). When they are uploaded onto the delivered database, they add 6 variables, 20 derived indicators (per-capita, density, growth, CAGR, logs, z-scores) and 1,595 points, and validation still passes 19 of 19. The same bank-branch value appears on two sheets; it is recognised as a duplicate, not stored twice.
 
 ## Demonstration script (brief section 16)
 
@@ -101,8 +115,10 @@ The data point IDs below refer to the committed `outputs/oora.db`.
 config/            settings.py (env-driven), norms.json (planning norms; explicit, editable assumptions)
 corpus_generator/  world.py (seeded latent world = ground truth), generate_corpus.py (renders the messy PDFs)
 data/raw/          13 development PDFs          data/new_upload/  1 PDF for the incremental-upload demo
+data/samples/      Excel workbook + CSV for the spreadsheet extractor (synthetic)
 oora/
-  extraction/      pdf_extract.py (PyMuPDF, pdfplumber, Tesseract OCR), interpret.py (layouts, captions, narrative tokens)
+  extraction/      pdf_extract.py (PyMuPDF, pdfplumber, Tesseract OCR), tabular_extract.py (Excel, CSV/TSV),
+                   interpret.py (layouts, captions, narrative tokens)
   llm/             client.py (Ollama JSON mode, cache), classifier.py (classification, narrative labelling, relations, suggestions)
   ingest.py        documents -> raw records -> variables -> geographies -> original data points; quality issues
   units.py         Indian number formats, lakh/crore, unit normalisation, fiscal-year periods
@@ -126,7 +142,7 @@ tests/             unit tests for parsing, lineage guards, model rejection, fore
 |---|---|---|
 | 1 | Complete working source code | `oora/`, `config/`, `corpus_generator/` |
 | 2 | System architecture diagram | `docs/architecture.png` |
-| 3 | PDF extraction pipeline | `oora/extraction/`, `oora/ingest.py`, `oora/units.py` |
+| 3 | PDF extraction pipeline (plus Excel and CSV) | `oora/extraction/`, `oora/ingest.py`, `oora/units.py` |
 | 4 | Open-source LLM integration | `oora/llm/` (Qwen2.5-3B, Ollama) |
 | 5 | Structured database | `outputs/oora.db` (SQLite; PostgreSQL-ready schema in `oora/db.py`) |
 | 6 | Original extracted dataset | `outputs/datasets/original_dataset.csv` |
@@ -233,6 +249,7 @@ tests/             unit tests for parsing, lineage guards, model rejection, fore
 ## Limitations
 
 - The development corpus is synthetic. The engine is generic, but the table-layout heuristics have so far only been tested on that corpus's layouts; complex real-world layouts may need additional layout handlers.
+- The local 3B model sometimes picks a weak category for a variable outside its examples (in the spreadsheet sample, bank branches and ATMs were filed under `government_expenditure`). The choice and the rule-base alternative are both stored in `variables.classification`, so they can be audited. A larger local model (`OORA_LLM_MODEL`) or one more keyword list in `classifier.CATEGORIES` fixes this without code changes elsewhere.
 - n = 36 blocks limits cross-sectional power. Local models (GWR, latent SEM) are refused for that reason rather than run.
 - Long-horizon forecasts (15 years from 24 years of history) are flagged as low reliability. Future values have no ground truth, so accuracy is stated for backtests only.
 - Planning norms (`config/norms.json`) are configurable assumptions, not facts. Demand estimates are scenario-conditional.

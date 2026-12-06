@@ -112,3 +112,58 @@ def test_narrative_labeller_cannot_invent_numbers(monkeypatch):
     monkeypatch.setattr(classifier.client, "available", lambda: True)
     out = classifier.label_narrative("Block A had 42 hospitals in 2022.", ["42"], ["A"])
     assert [f["token"] for f in out] == ["42"]
+
+
+def test_spreadsheet_extraction(tmp_path):
+    """Excel and CSV inputs produce the same structures as PDFs: captions, flattened merged headers,
+    district-total rows flagged as aggregates, notes as narrative sentences."""
+    openpyxl = pytest.importorskip("openpyxl")
+    from oora.extraction.interpret import interpret_table
+    from oora.extraction.tabular_extract import extract_tabular
+    from oora.ingest import extract_document
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Banking"
+    ws.append(["Table 1: Bank branches by block, 2022"])
+    ws.append([])
+    ws.append(["Block", "Bank branches (no.)", "ATMs (no.)"])
+    ws.append(["Alpha", 1200, 3])
+    ws.append(["Beta", 4, 0])
+    ws.append(["District total", 1204, 3])
+    ws.append([])
+    ws.append(["Note: 1 of the 2 blocks had no ATM in 2022."])
+    ws2 = wb.create_sheet("Trend")
+    ws2.append(["Block", "Bank branches (no.)", None])
+    ws2.append([None, 2018, 2022])
+    ws2.merge_cells("A1:A2")
+    ws2.merge_cells("B1:C1")
+    ws2.append(["Alpha", 1100, 1200])
+    ws2.append(["Beta", 3, 4])
+    xl = tmp_path / "banks.xlsx"
+    wb.save(xl)
+
+    ex = extract_document(xl)
+    assert [p.method for p in ex.pages] == ["sheet", "sheet"]
+    t1, t2 = ex.tables
+    assert t1.caption.startswith("Table 1") and t1.page_no == 1 and t1.table_ref == "banks!Banking#T1"
+    assert t2.header == ["Block", "Bank branches 2018 (no.)", "Bank branches 2022 (no.)"]
+    assert [s.text for s in ex.sentences] == ["Note: 1 of the 2 blocks had no ATM in 2022."]
+    c, _, _ = interpret_table(t1, ("D", "district"))
+    vals = {(x.label, x.geo_name): (x.value, x.period_raw, x.is_aggregate_row) for x in c}
+    assert vals[("Bank branches", "Alpha")] == (1200.0, "2022", False)
+    assert vals[("Bank branches", "D")] == (1204.0, "2022", True)
+    c2, _, _ = interpret_table(t2, ("D", "district"))
+    assert sorted({x.period_raw for x in c2}) == ["2018", "2022"]
+
+    csvf = tmp_path / "02_public_amenities.csv"
+    csvf.write_text("Block;Public toilets 2022 (no.)\nAlpha;\"1,250\"\nBeta;NA\n")
+    ex = extract_tabular(csvf)
+    (t,) = ex.tables
+    assert t.caption == "Public amenities" and t.header == ["Block", "Public toilets 2022 (no.)"]
+    c, _, _ = interpret_table(t, ("D", "district"))
+    got = {x.geo_name: (x.value, x.value_status) for x in c}
+    assert got["Alpha"] == (1250.0, "ok") and got["Beta"][0] is None
+
+    with pytest.raises(ValueError):
+        extract_document(tmp_path / "x.docx")

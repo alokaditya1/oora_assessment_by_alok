@@ -1,7 +1,7 @@
 """Command-line interface.
 
     python -m oora run [--pdfs DIR_OR_FILES...] [--reset]   full 15-step pipeline (default corpus: data/raw)
-    python -m oora upload FILE.pdf [...]                    incremental ingestion + automatic indicator discovery
+    python -m oora upload FILE [...]                        incremental ingestion (.pdf .xlsx .xlsm .csv .tsv) + indicator discovery
     python -m oora explain DP-ID                            full methodology of any data point
     python -m oora lineage DP-ID                            lineage tree down to the original observations
     python -m oora validate                                 run the validation engine
@@ -21,14 +21,20 @@ warnings.filterwarnings("ignore")
 
 from config.settings import ROOT
 
+SUPPORTED = {".pdf", ".xlsx", ".xlsm", ".csv", ".tsv"}
+
 
 def _pdfs(items):
     out = []
     for it in items or [str(ROOT / "data" / "raw")]:
         p = Path(it)
-        out += sorted(p.glob("*.pdf")) if p.is_dir() else [p]
+        out += sorted(f for f in p.iterdir() if f.suffix.lower() in SUPPORTED and not f.name.startswith(("~$", "."))) \
+            if p.is_dir() else [p]
+    bad = [str(f) for f in out if f.suffix.lower() not in SUPPORTED]
+    if bad:
+        sys.exit(f"unsupported file type: {', '.join(bad)} (supported: {', '.join(sorted(SUPPORTED))})")
     if not out:
-        sys.exit("no PDF files found")
+        sys.exit("no input documents found")
     return out
 
 

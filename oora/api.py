@@ -181,12 +181,14 @@ def _upload_job(job, paths):
 
 @app.post("/upload")
 async def upload_pdfs(background: BackgroundTasks, files: list[UploadFile] = File(...)):
-    """Upload one or more PDFs; ingestion + automatic indicator discovery runs as a background job."""
+    """Upload PDFs, Excel workbooks (.xlsx/.xlsm) or CSV/TSV files; ingestion + automatic indicator
+    discovery runs as a background job."""
+    from oora.ingest import SUPPORTED_SUFFIXES
     UPLOADS.mkdir(parents=True, exist_ok=True)
     paths = []
     for f in files:
-        if not f.filename.lower().endswith(".pdf"):
-            raise HTTPException(400, f"{f.filename}: only PDF files are accepted")
+        if Path(f.filename).suffix.lower() not in SUPPORTED_SUFFIXES:
+            raise HTTPException(400, f"{f.filename}: unsupported file type (accepted: {', '.join(sorted(SUPPORTED_SUFFIXES))})")
         dest = UPLOADS / Path(f.filename).name
         with dest.open("wb") as out:
             shutil.copyfileobj(f.file, out)

@@ -17,7 +17,7 @@ from oora import db
 from oora.db import PipelineRun, Variable
 
 STEP_NAMES = {
-    1: "Upload PDF documents", 2: "Extract and process information", 3: "Classify information with open-source LLM",
+    1: "Upload documents (PDF, Excel, CSV)", 2: "Extract and process information", 3: "Classify information with open-source LLM",
     4: "Store original observations", 5: "Profile available datasets", 6: "Identify relationships between variables",
     7: "Discover potential derived indicators", 8: "Formulate research questions", 9: "Identify required input variables",
     10: "Select statistical methodologies", 11: "Execute statistical calculations and models", 12: "Validate generated outputs",

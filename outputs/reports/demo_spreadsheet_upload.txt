@@ -1,0 +1,58 @@
+
+== [1] Upload PDF documents / [2] Extract and process information / [3] Classify information with open-source LLM / [4] Store original observations
+  classifying 6 new variables (LLM available: True)
+
+== [7] Discover potential derived indicators
+    pass 1: denominators & aggregates :: interpolate_population: +120
+    pass 1: denominators & aggregates :: statistical_aggregates: +53
+    pass 2: ratios, growth, coverage, time-series features :: per_capita: +398
+    pass 2: ratios, growth, coverage, time-series features :: density: +43
+    pass 2: ratios, growth, coverage, time-series features :: shares: +0
+    pass 2: ratios, growth, coverage, time-series features :: ratios: +18
+    pass 2: ratios, growth, coverage, time-series features :: coverage_counts: +0
+    pass 2: ratios, growth, coverage, time-series features :: per_capita_rate_totals: +0
+    pass 2: ratios, growth, coverage, time-series features :: norm_requirements: +0
+    pass 2: ratios, growth, coverage, time-series features :: growth: +258
+    pass 2: ratios, growth, coverage, time-series features :: timeseries_features: +0
+    pass 3: normalisation, transforms, projections, interactions :: normalise: +252
+    pass 3: normalisation, transforms, projections, interactions :: log_transforms: +144
+    pass 3: normalisation, transforms, projections, interactions :: constant_capacity_projection: +0
+    pass 3: normalisation, transforms, projections, interactions :: interactions: +0
+    pass 4: composite indices :: composites: +0
+
+== [12] Validate generated outputs
+    [PASS] every derived/model point has lineage: 13,533/13,533 generated points have >=1 parent
+    [PASS] every generated point has a methodology record: 13,533/13,533 have a methodology document
+    [PASS] lineage references existing points: 0 dangling parent references
+    [PASS] no circular derivations (point-level DAG): lineage graph: 15,934 nodes, 36,419 edges, acyclic=True
+    [PASS] every generated point traces back to original observations: all generated points have an original ancestor
+    [PASS] derivation depth within cap: max depth 5 (cap 6)
+    [PASS] no duplicate generated indicators: 0 duplicate signatures
+    [PASS] one canonical value per (variable, geography, period): 0 keys with conflicting canonical values; 1 reported values independently confirmed by aggregation
+    [PASS] values within physical ranges (percent 0-100, counts/levels >= 0): 0 out-of-range values
+    [PASS] min-max scores within [0,100]: 827 values checked
+    [PASS] overfitting: in-sample vs out-of-sample R2 gap <= 0.25: 0 of 10 cross-validated regression models exceed the gap
+    [PASS] every selected model has validation evidence or a documented reason: 39/39 selected models
+    [PASS] every rejected model has a documented reason: 18 rejected models, 18 with reasons
+    [PASS] forecasting: no look-ahead leakage (rolling-origin evaluation, horizons after history): 0 issues
+    [PASS] methodology records complete (16 required fields + reproducibility block): 13,533 records; empty optional fields: {'data_limitations': 3216, 'model_parameters': 164, 'assumptions': 86}
+    [PASS] independent recomputation of derived values: 507/507 sampled derived values reproduced from stored parents + parameters (sample 600; not recomputed by this generic checker: {'dilution': 14, 'geometric_interp': 41, 'weighted_mean': 3, 'norm': 8, 'weighted_sum': 4, 'proportion': 11, 'pressure': 3, 'difference': 7, 'norm_gap': 2})
+    [PASS] extraction accuracy vs ground truth (synthetic corpus): 1,205/1,205 canonical block values equal the generator's truth (100.00%); all observations incl. non-canonical duplicates: 99.92%
+    [PASS] data-quality issues detected and reported (not hidden): aggregate_mismatch: 2; conflict: 4; duplicate: 115
+    [PASS] minimum success criteria (Section 13): original_points=2,794, derived_variables=270, derived_points=13,533, statistical_methods=35, predictive_models_selected=24, advanced_methods_applied=14, composite_indices=3, demand_forecasts=9, methodology_coverage=1.00
+
+New original variables (6):
+   + Bank branches [government_expenditure, no.]
+   + ATMs [government_expenditure, no.]
+   + Post offices [government_expenditure, no.]
+   + Common service centres [government_expenditure, no.]
+   + Public toilets [public_mobility, no.]
+   + Parks and playgrounds [urban_development, no.]
+Derived indicators discovered automatically: 20
+   [abs_change] 1: Bank branches absolute change
+   [cagr] 1: Bank branches compound annual growth rate (%)
+   [density] 1: Public toilets density (per sq km)
+   [log_transform] 4: log(Bank branches); log(Common service centres); log(Post offices); log(Public toilets)
+   [per_capita] 6: ATMs per 100,000 population; Bank branches per 100,000 population; Common service centres per 100,000 population; Parks and playgrounds per 100,000 population ...
+   [zscore] 7: ATMs per 100,000 population (z-score across blocks); Bank branches per 100,000 population (z-score across blocks); Common service centres per 100,000 population (z-score across blocks); Parks and playgrounds per 100,000 population (z-score across blocks) ...
+New data points: 1,595

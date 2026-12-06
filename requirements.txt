@@ -7,6 +7,8 @@ requests==2.34.2
 # PDF extraction (+ Tesseract binary for OCR: `brew install tesseract` / `apt install tesseract-ocr`)
 pymupdf==1.28.2
 pdfplumber==0.11.10
+# Spreadsheet ingestion (.xlsx/.xlsm; CSV/TSV use the standard library)
+openpyxl==3.1.5
 pillow==12.3.0
 # Statistics, econometrics, time series
 statsmodels==0.15.0

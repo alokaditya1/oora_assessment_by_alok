@@ -17,7 +17,7 @@ LLM_ENABLED = os.getenv("OORA_LLM", "1") == "1"
 LLM_URL = os.getenv("OORA_LLM_URL", "http://localhost:11434")
 LLM_MODEL = os.getenv("OORA_LLM_MODEL", "qwen2.5:3b")
 LLM_TIMEOUT = int(os.getenv("OORA_LLM_TIMEOUT", "120"))
-LLM_CACHE = OUTPUTS / "llm_cache.json"
+LLM_CACHE = Path(os.getenv("OORA_LLM_CACHE", str(OUTPUTS / "llm_cache.json")))
 
 TESSERACT_BIN = os.getenv("OORA_TESSERACT", "tesseract")
 

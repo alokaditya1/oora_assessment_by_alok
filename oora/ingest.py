@@ -20,6 +20,7 @@ from oora.db import (AnalysisResult, DataPoint, Document, Geography, Page, Quali
                      Variable)
 from oora.extraction.interpret import (Candidate, interpret_table, narrative_tokens, rule_label_narrative)
 from oora.extraction.pdf_extract import extract_pdf
+from oora.extraction.tabular_extract import SUPPORTED_SUFFIXES as TABULAR_SUFFIXES, extract_tabular
 from oora.llm import classifier
 from oora.units import parse_number, parse_period, parse_unit, years_in
 
@@ -110,6 +111,19 @@ def _geo(s, cache, name, level, parent=None, lat=None, lon=None, attrs=None):
     return g
 
 
+SUPPORTED_SUFFIXES = {".pdf"} | TABULAR_SUFFIXES
+
+
+def extract_document(path: Path):
+    """Pick the extractor by file type; every extractor returns the same DocExtraction structure."""
+    suffix = path.suffix.lower()
+    if suffix == ".pdf":
+        return extract_pdf(path)
+    if suffix in TABULAR_SUFFIXES:
+        return extract_tabular(path)
+    raise ValueError(f"{path.name}: unsupported file type {suffix} (supported: {', '.join(sorted(SUPPORTED_SUFFIXES))})")
+
+
 def ingest_pdfs(paths: list[str | Path], run_id: int | None = None, log=print) -> dict:
     db.init_db()
     s = db.session()
@@ -117,7 +131,7 @@ def ingest_pdfs(paths: list[str | Path], run_id: int | None = None, log=print) -
     extracted = []
     for p in paths:
         p = Path(p)
-        ex = extract_pdf(p)
+        ex = extract_document(p)
         if s.execute(select(Document).where(Document.sha256 == ex.sha256)).scalar():
             log(f"  skip (already ingested): {p.name}")
             stats["skipped_docs"] += 1
@@ -132,6 +146,7 @@ def ingest_pdfs(paths: list[str | Path], run_id: int | None = None, log=print) -
         stats["pages"] += len(ex.pages)
         stats["tables"] += len({t.table_ref for t in ex.tables})
         stats["ocr_tables"] += sum(t.method == "ocr" for t in ex.tables)
+        stats["spreadsheet_tables"] += sum(t.method == "sheet" for t in ex.tables)
         for w in ex.warnings:
             log(f"  warning {p.name}: {w}")
     if not extracted:
@@ -330,6 +345,9 @@ def ingest_pdfs(paths: list[str | Path], run_id: int | None = None, log=print) -
     s.commit()
     s.close()
     return dict(stats)
+
+
+ingest_documents = ingest_pdfs
 
 
 def detect_quality_issues(s) -> dict:
