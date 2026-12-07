@@ -180,7 +180,7 @@ def _upload_job(job, paths):
 
 
 @app.post("/upload")
-async def upload_pdfs(background: BackgroundTasks, files: list[UploadFile] = File(...)):
+async def upload_documents(background: BackgroundTasks, files: list[UploadFile] = File(...)):
     """Upload PDFs, Excel workbooks (.xlsx/.xlsm) or CSV/TSV files; ingestion + automatic indicator
     discovery runs as a background job."""
     from oora.ingest import SUPPORTED_SUFFIXES
@@ -197,6 +197,31 @@ async def upload_pdfs(background: BackgroundTasks, files: list[UploadFile] = Fil
     JOBS[job] = dict(status="running", files=[p.name for p in paths])
     background.add_task(_upload_job, job, paths)
     return dict(job=job, status="running", poll=f"/jobs/{job}")
+
+
+def _openapi():
+    """Mark multipart file fields as binary so Swagger UI (/docs) shows a file picker for each item."""
+    if app.openapi_schema:
+        return app.openapi_schema
+    from fastapi.openapi.utils import get_openapi
+    schema = get_openapi(title=app.title, version=app.version, routes=app.routes)
+
+    def walk(node):
+        if isinstance(node, dict):
+            if node.get("contentMediaType") == "application/octet-stream":
+                node.setdefault("type", "string")
+                node["format"] = "binary"
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+    walk(schema)
+    app.openapi_schema = schema
+    return schema
+
+
+app.openapi = _openapi
 
 
 @app.get("/jobs/{job}")
